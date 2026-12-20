@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {ArrowRight,ExternalLink,ShieldCheck,Sparkles} from "lucide-react";
