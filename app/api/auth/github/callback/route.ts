@@ -19,7 +19,7 @@ export async function GET(request:NextRequest) {
   const allowed=(process.env.PROMPTVERSE_ADMIN_GITHUB_LOGIN||"D7laoez").trim().toLowerCase();
   const fail=(reason:string)=> {
     const response=NextResponse.redirect(new URL("/admin?auth="+encodeURIComponent(reason),request.url));
-    response.cookies.delete("pv_github_oauth_state");
+    response.cookies.set("pv_github_oauth_state","",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/auth/github/callback",maxAge:0});
     return response;
   };
 
