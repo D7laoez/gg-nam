@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound(){return <section className="container page-section empty-state"><h1>الصفحة غير موجودة</h1><p>قد يكون الرابط غير صحيح أو أن المنشور لم يعد متاحاً.</p><Link className="button button-primary" href="/explore">العودة للمكتبة</Link></section>;}
