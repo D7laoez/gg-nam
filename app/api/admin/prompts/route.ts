@@ -30,6 +30,10 @@ const patchSchema=z.object({
   body:z.string().trim().min(20).max(20000).optional(),
   status:z.enum(["pending","published","hidden","rejected"]).optional(),
   is_featured:z.boolean().optional(),
+  type:z.enum(["text","image","video","audio","code","business","other"]).optional(),
+  language:z.enum(["ar","en","mixed"]).optional(),
+  models:z.array(z.string().trim().min(1).max(40)).min(1).max(12).optional(),
+  tags:z.array(z.string().trim().min(1).max(32)).max(12).optional(),
   image_url:z.string().url().max(2000).nullable().optional(),
   source_url:z.string().url().max(2000).nullable().optional(),
   source_license:z.string().max(80).nullable().optional(),
@@ -45,9 +49,7 @@ function requireAdmin(request:NextRequest) {
 
 export async function GET(request:NextRequest) {
  const denied=requireAdmin(request);if(denied)return denied;
- const status=request.nextUrl.searchParams.get("status")||"all";
  let query=supabaseAdmin!.from("prompts").select("id,slug,title,description,body,type,language,models,tags,copies,likes,created_at,image_url,source_url,source_license,source_name,is_featured,status").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).limit(250);
- if(status!=="all")query=query.eq("status",status);
  const {data,error}=await query;
  if(error)return NextResponse.json({error:"تعذر تحميل البرومبتات."},{status:503});
  const prompts=data??[];
