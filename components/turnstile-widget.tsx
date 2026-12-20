@@ -6,12 +6,12 @@ declare global {
  interface Window {
   turnstile?: {
    render:(container:HTMLElement,options:{sitekey:string;callback:(token:string)=>void;"expired-callback"?:()=>void;"error-callback"?:()=>void})=>string;
-   remove?:(widgetId:string)=>void;
+   remove?:(widgetId:string)=>void;\n   reset?:(widgetId:string)=>void;
   };
  }
 }
 
-export function TurnstileWidget({siteKey,onVerify}:{siteKey:string;onVerify:(token:string)=>void}){
+export function TurnstileWidget({siteKey,onVerify,resetKey}:{siteKey:string;onVerify:(token:string)=>void;resetKey:number}){
  const container=useRef<HTMLDivElement>(null);
  const [ready,setReady]=useState(false);
  useEffect(()=>{
