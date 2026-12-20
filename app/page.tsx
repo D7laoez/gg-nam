@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {ArrowLeft,ArrowUpLeft,Code2,Image as ImageIcon,MessageSquareText,Music2,Search,Sparkles,Video,WandSparkles,Layers3} from "lucide-react";
+import {ArrowLeft,Code2,Image as ImageIcon,MessageSquareText,Music2,Search,Sparkles,Video,WandSparkles,Layers3} from "lucide-react";
 import {ThreeHero} from "@/components/three-hero";
 import {PromptCard} from "@/components/prompt-card";
 import {getPrompts} from "@/lib/prompts";
@@ -46,7 +46,7 @@ export default async function HomePage(){
 
   <section className="section section-soft">
    <div className="container">
-    <div className="section-heading"><div><div className="eyebrow muted">EDITOR'S SELECTION</div><h2>نماذج تستحق التجربة</h2><p>صور مرجعية وبرومبتات كاملة قابلة للنسخ والتعديل.</p></div><Link className="text-link" href="/explore?sort=featured">استكشف الكل <ArrowLeft size={16}/></Link></div>
+    <div className="section-heading"><div><div className="eyebrow muted">EDITOR SELECTION</div><h2>نماذج تستحق التجربة</h2><p>صور مرجعية وبرومبتات كاملة قابلة للنسخ والتعديل.</p></div><Link className="text-link" href="/explore?sort=featured">استكشف الكل <ArrowLeft size={16}/></Link></div>
     {picks.length?<div className="prompt-grid">{picks.map(prompt=><PromptCard key={prompt.slug} prompt={prompt}/>)}</div>:<div className="empty-state"><h3>المكتبة بانتظار المحتوى الأول</h3><p>ابدأ بإضافة برومبت من الاستوديو أو شارك مساهمتك.</p><Link className="text-link" href="/studio">افتح الاستوديو <ArrowLeft size={16}/></Link></div>}
    </div>
   </section>
