@@ -45,7 +45,7 @@ export async function GET(request:NextRequest) {
     if(!login||login!==allowed)return fail("not-allowed");
     const session=signAdminSession(user.login!);
     const response=NextResponse.redirect(new URL("/admin?auth=success",request.url));
-    response.cookies.delete("pv_github_oauth_state");
+    response.cookies.set("pv_github_oauth_state","",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/auth/github/callback",maxAge:0});
     response.cookies.set(ADMIN_SESSION_COOKIE,session,{
       httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",
       path:"/",maxAge:ADMIN_SESSION_MAX_AGE
