@@ -6,7 +6,7 @@ declare global {
  interface Window {
   turnstile?: {
    render:(container:HTMLElement,options:{sitekey:string;callback:(token:string)=>void;"expired-callback"?:()=>void;"error-callback"?:()=>void})=>string;
-   remove?:(widgetId:string)=>void;\n   reset?:(widgetId:string)=>void;
+   remove?:(widgetId:string)=>void;
   };
  }
 }
@@ -23,7 +23,7 @@ export function TurnstileWidget({siteKey,onVerify,resetKey}:{siteKey:string;onVe
    "error-callback":()=>onVerify("")
   });
   return ()=>window.turnstile?.remove?.(id);
- },[ready,siteKey,onVerify]);
+ },[ready,siteKey,onVerify,resetKey]);
  if(!siteKey)return <div className="form-note">حماية CAPTCHA غير مهيأة بعد؛ يلزم إعداد مفتاح Turnstile قبل تفعيل النشر.</div>;
  return <div className="turnstile-wrap"><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={()=>setReady(true)}/><div ref={container}/></div>;
 }
