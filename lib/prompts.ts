@@ -18,7 +18,7 @@ function mapPrompt(row:Record<string,unknown>):Prompt {
 export async function getPrompts():Promise<Prompt[]> {
  if(!hasSupabase||!supabase)return demoPrompts;
  const {data,error}=await supabase.from("prompts").select(promptColumns).eq("status","published")
-  .order("is_featured",{ascending:false}).order("created_at",{ascending:false}).limit(100);
+  .order("is_featured",{ascending:false}).order("created_at",{ascending:false}).limit(200);
  if(error||!data)return [];
  return data.map(row=>mapPrompt(row as unknown as Record<string,unknown>));
 }
