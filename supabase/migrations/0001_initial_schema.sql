@@ -42,6 +42,7 @@ create policy "Anyone can read published prompts"
 revoke all on table public.prompts from anon, authenticated;
 grant select on table public.prompts to anon, authenticated;
 
+-- Reserved for a trusted server-side copy counter; not exposed to anon/authenticated clients.
 create or replace function public.increment_prompt_copies(prompt_slug text)
 returns void
 language sql
@@ -52,6 +53,4 @@ as $$
   set copies = copies + 1, updated_at = now()
   where slug = prompt_slug and status = 'published';
 $$;
-
-revoke all on function public.increment_prompt_copies(text) from public;
-grant execute on function public.increment_prompt_copies(text) to anon, authenticated;
+revoke all on function public.increment_prompt_copies(text) from public, anon, authenticated;
