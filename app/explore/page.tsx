@@ -2,10 +2,10 @@
 import {useEffect,useMemo,useState} from "react";
 import {Search,SlidersHorizontal,X} from "lucide-react";
 import {PromptCard} from "@/components/prompt-card";
-import {demoPrompts,type Prompt} from "@/lib/demo-prompts";
+import type {Prompt} from "@/lib/demo-prompts";
 const types=[{value:"all",label:"الكل"},{value:"text",label:"نصوص"},{value:"image",label:"صور"},{value:"video",label:"فيديو"},{value:"audio",label:"صوت"},{value:"code",label:"برمجة"},{value:"business",label:"أعمال"}];
 export default function ExplorePage(){
- const [prompts,setPrompts]=useState<Prompt[]>(demoPrompts),[query,setQuery]=useState(""),[type,setType]=useState("all"),[model,setModel]=useState("all"),[sort,setSort]=useState("popular"),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState("");
+ const [prompts,setPrompts]=useState<Prompt[]>([]),[query,setQuery]=useState(""),[type,setType]=useState("all"),[model,setModel]=useState("all"),[sort,setSort]=useState("popular"),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState("");
  useEffect(()=>{const params=new URLSearchParams(window.location.search);setQuery(params.get("q")??"");setType(params.get("type")??"all");setSort(params.get("sort")==="newest"?"newest":"popular");fetch("/api/prompts").then(async r=>{const data=await r.json();if(Array.isArray(data.prompts))setPrompts(data.prompts);if(!r.ok)setLoadError(data.error||"تعذر تحميل المكتبة.");}).catch(()=>{setPrompts([]);setLoadError("تعذر الاتصال بالمكتبة. تحقق من الاتصال وحاول مجدداً.");}).finally(()=>setLoading(false));},[]);
  const models=useMemo(()=>Array.from(new Set(prompts.flatMap(p=>p.models??[]))).sort(),[prompts]);
  const filtered=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return prompts.filter(p=>{const matchQ=!q||[p.title,p.description,p.body,...(p.tags??[]),...(p.models??[])].join(" ").toLocaleLowerCase().includes(q);return matchQ&&(type==="all"||p.type===type)&&(model==="all"||p.models?.includes(model));}).sort((a,b)=>sort==="newest"?b.createdAt.localeCompare(a.createdAt):(b.copies??0)-(a.copies??0));},[prompts,query,type,model,sort]);
