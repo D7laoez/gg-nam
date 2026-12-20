@@ -12,6 +12,7 @@
 - Demo read-only mode only when Supabase is not configured
 - Anonymous publishing endpoint with Zod validation, Cloudflare Turnstile verification, HMAC-hashed IP rate limiting (5 accepted submissions per 24 hours), and pending moderation status
 - Anonymous claim token generated once; only its SHA-256 hash is stored
+- Private moderation dashboard at `/moderation`, protected by a server-side bearer token; supports approving or rejecting pending prompts
 - Public publishing and copy-counter browser RPC access are not exposed
 
 ## Supabase
@@ -30,11 +31,12 @@
 - `SUPABASE_SERVICE_ROLE_KEY` (server-only; never expose or commit)
 - `TURNSTILE_SECRET_KEY` (server-only)
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `PROMPTVERSE_MODERATION_TOKEN` (server-only, high-entropy secret)
 
 Until these values are configured in the runtime, publishing returns HTTP 503 by design. The public prompt browser remains read-only.
 
 ## Remaining before public launch
-- Add moderation dashboard and protected approve/reject actions for pending submissions.
+- Add administrator identity management and audit logs for moderation decisions; current moderation is protected by a shared server-side token.
 - Implement anonymous claim-token verification and edit/delete endpoints.
 - Add authentication and profiles.
 - Add favorites, ratings and comments.
