@@ -1,7 +1,7 @@
 "use client";
 
 import {FormEvent,useCallback,useEffect,useMemo,useState} from "react";
-import {Check,ChevronDown,ExternalLink,FilePlus2,Filter,LogOut,Plus,RefreshCw,ShieldCheck,Star,Trash2,XCircle,Image as ImageIcon,Database,Clock3} from "lucide-react";
+import {Check,ExternalLink,FilePlus2,LogOut,Plus,RefreshCw,ShieldCheck,Star,Trash2,XCircle,Image as ImageIcon,Database,Clock3,Pencil} from "lucide-react";
 
 type AdminPrompt={
  id:string;slug:string;title:string;description:string;body:string;type:string;language:string;
@@ -24,28 +24,28 @@ export function AdminDashboard() {
  const [message,setMessage]=useState("");
  const [error,setError]=useState("");
 
- const load=useCallback(async (status=tab)=>{
+ const load=useCallback(async ()=>{
   setBusy(true);setError("");
   try{
-   const response=await fetch("/api/admin/prompts?status="+encodeURIComponent(status),{cache:"no-store"});
+   const response=await fetch("/api/admin/prompts?status=all",{cache:"no-store"});
    const data=await response.json();
    if(response.status===401){setAuthenticated(false);setPrompts([]);return;}
    if(!response.ok)throw new Error(data.error||"تعذر تحميل البيانات.");
    setPrompts(data.prompts??[]);setStats(data.stats??{all:0,pending:0,published:0,featured:0});
   }catch(e){setError(e instanceof Error?e.message:"حدث خطأ غير متوقع.");}
   finally{setBusy(false);}
- },[tab]);
+ },[]);
 
  useEffect(()=>{
   let alive=true;
   fetch("/api/auth/session",{cache:"no-store"}).then(async response=>{
    const data=await response.json();
    if(!alive)return;
-   if(response.ok&&data.authenticated){setAuthenticated(true);setLogin(data.login);load("all");}
+   if(response.ok&&data.authenticated){setAuthenticated(true);setLogin(data.login);load();}
    else setAuthenticated(false);
   }).catch(()=>{if(alive)setError("تعذر التحقق من الجلسة.");}).finally(()=>{if(alive)setChecking(false);});
   return ()=>{alive=false;};
- },[load]);
+  const reason=new URLSearchParams(window.location.search).get("auth")||"";setAuthReason(reason);\n },[load]);
 
  const visible=useMemo(()=>tab==="all"?prompts:prompts.filter(p=>p.status===tab),[prompts,tab]);
 
@@ -54,7 +54,7 @@ export function AdminDashboard() {
   try{
    const response=await fetch("/api/admin/prompts",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug,updates})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحديث البرومبت.");
-   setMessage("تم حفظ التعديل.");await load(tab);
+   setMessage("تم حفظ التعديل.");await load();
   }catch(e){setError(e instanceof Error?e.message:"تعذر حفظ التعديل.");}
   finally{setBusy(false);}
  }
@@ -65,7 +65,7 @@ export function AdminDashboard() {
   try{
    const response=await fetch("/api/admin/prompts",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر حذف البرومبت.");
-   setMessage("تم حذف البرومبت.");await load(tab);
+   setMessage("تم حذف البرومبت.");await load();
   }catch(e){setError(e instanceof Error?e.message:"تعذر حذف البرومبت.");}
   finally{setBusy(false);}
  }
@@ -79,9 +79,9 @@ export function AdminDashboard() {
     image_url:form.image_url,source_url:form.source_url,source_license:form.source_license,source_name:form.source_name,
     status:"published",is_featured:form.is_featured
    };
-   const response=await fetch("/api/admin/prompts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+   const response=await fetch("/api/admin/prompts",{method:editingSlug?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editingSlug?{slug:editingSlug,updates:{title:payload.title,description:payload.description,body:payload.body,type:payload.type,language:payload.language,models:payload.models,tags:payload.tags,image_url:payload.image_url||null,source_url:payload.source_url||null,source_license:payload.source_license,source_name:payload.source_name,is_featured:payload.is_featured}}:payload)});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر إضافة البرومبت.");
-   setForm(emptyForm);setShowForm(false);setTab("all");setMessage("تمت إضافة البرومبت ونشره.");await load("all");
+   setForm(emptyForm);setEditingSlug(null);setShowForm(false);setTab("all");setMessage(editingSlug?"تم حفظ التعديلات.":"تمت إضافة البرومبت ونشره.");await load();
   }catch(e){setError(e instanceof Error?e.message:"تعذر إضافة البرومبت.");}
   finally{setBusy(false);}
  }
@@ -100,7 +100,7 @@ export function AdminDashboard() {
    <h1>لوحة إدارة PROMPTVERSE</h1>
    <p>إدارة المحتوى محصورة بحساب GitHub المصرّح به. الدخول يتم عبر GitHub، ولا نطلب منك إدخال كلمة مرور أو رمز داخل الموقع.</p>
    <a className="button button-primary admin-login-button" href="/api/auth/github"><ShieldCheck size={18}/> دخول آمن بحساب GitHub</a>
-   {new URLSearchParams(typeof window!=="undefined"?window.location.search:"").get("auth")==="not-configured"&&<div className="admin-alert">يلزم إعداد GITHUB_CLIENT_ID و GITHUB_CLIENT_SECRET في Vercel حتى يكتمل الربط.</div>}
+   {authReason==="not-configured"&&<div className="admin-alert">يلزم إعداد GITHUB_CLIENT_ID و GITHUB_CLIENT_SECRET في Vercel حتى يكتمل الربط.</div>}{authReason==="not-allowed"&&<div className="admin-alert">الحساب المسجل ليس ضمن حسابات الإدارة المصرّح بها.</div>}{authReason&&authReason!=="success"&&authReason!=="not-configured"&&authReason!=="not-allowed"&&<div className="admin-alert">تعذر إكمال تسجيل الدخول ({authReason}). تأكد من إعداد GitHub OAuth.</div>}
    <div className="admin-login-foot"><span>المسموح: حساب GitHub واحد</span><span>جلسة خادمية مشفّرة ومحددة الصلاحية</span></div>
    {error&&<div className="error-message">{error}</div>}
   </div>
@@ -121,13 +121,13 @@ export function AdminDashboard() {
 
   <div className="admin-toolbar">
    <div className="admin-tabs">
-    {[["all","الكل"],["pending","بانتظار المراجعة"],["published","المنشور"]].map(([value,label])=><button key={value} className={tab===value?"active":""} onClick={()=>{setTab(value);load(value);}}>{label}</button>)}
+    {[["all","الكل"],["pending","بانتظار المراجعة"],["published","المنشور"]].map(([value,label])=><button key={value} className={tab===value?"active":""} onClick={()=>setTab(value)}>{label}</button>)}
    </div>
-   <button className="button button-primary" onClick={()=>setShowForm(value=>!value)}><Plus size={17}/> إضافة برومبت</button>
+   <button className="button button-primary" onClick={()=>{setEditingSlug(null);setForm(emptyForm);setShowForm(value=>!value);}}><Plus size={17}/> إضافة برومبت</button>
   </div>
 
   {showForm&&<form className="admin-create-panel" onSubmit={createPrompt}>
-   <div className="admin-form-heading"><div><span className="studio-kicker">NEW PROMPT</span><h2>إضافة محتوى جديد</h2></div><button type="button" className="studio-clear" onClick={()=>setShowForm(false)}><XCircle size={17}/></button></div>
+   <div className="admin-form-heading"><div><span className="studio-kicker">{editingSlug?"EDIT PROMPT":"NEW PROMPT"}</span><h2>{editingSlug?"تعديل البرومبت":"إضافة محتوى جديد"}</h2></div><button type="button" className="studio-clear" onClick={()=>setShowForm(false)}><XCircle size={17}/></button></div>
    <div className="admin-form-grid">
     <label>العنوان<input required minLength={4} maxLength={90} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
     <label>النوع<select value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option value="image">صورة</option><option value="text">نص</option><option value="video">فيديو</option><option value="audio">صوت</option><option value="code">برمجة</option><option value="business">أعمال</option><option value="other">أخرى</option></select></label>
@@ -142,7 +142,7 @@ export function AdminDashboard() {
     <label>اللغة<select value={form.language} onChange={e=>setForm({...form,language:e.target.value})}><option value="en">English</option><option value="ar">العربية</option><option value="mixed">مختلط</option></select></label>
    </div>
    <label className="admin-check"><input type="checkbox" checked={form.is_featured} onChange={e=>setForm({...form,is_featured:e.target.checked})}/> أضفه إلى المحتوى المميز</label>
-   <div className="admin-form-footer"><span>سيُنشر مباشرةً بعد الحفظ.</span><button className="button button-primary" type="submit" disabled={busy}><FilePlus2 size={16}/> حفظ ونشر</button></div>
+   <div className="admin-form-footer"><span>{editingSlug?"سيتم حفظ التعديلات الحالية.":"سيُنشر مباشرةً بعد الحفظ."}</span><button className="button button-primary" type="submit" disabled={busy}><FilePlus2 size={16}/>{editingSlug?"حفظ التعديلات":"حفظ ونشر"}</button></div>
   </form>}
 
   {message&&<div className="admin-success"><Check size={16}/>{message}</div>}
