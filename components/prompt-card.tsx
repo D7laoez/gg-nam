@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import {ArrowUpLeft,Copy,Heart,Image as ImageIcon,Sparkles} from "lucide-react";
 import type {Prompt} from "@/lib/demo-prompts";
