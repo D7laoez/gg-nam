@@ -1,6 +1,7 @@
 export type Prompt = {
  id:string; slug:string; title:string; description:string; body:string; type:string; language:string;
  models:string[]; tags:string[]; copies:number; likes:number; createdAt:string;
+ imageUrl?:string|null; sourceUrl?:string|null; sourceLicense?:string|null; sourceName?:string|null; isFeatured?:boolean;
 };
 export const demoPrompts:Prompt[]=[
 {id:"demo-1",slug:"professional-marketing-writer",title:"كاتب محتوى تسويقي محترف",description:"أنشئ محتوى تسويقياً واضحاً ومقنعاً مع تحديد الجمهور ونبرة العلامة التجارية.",body:"أنت خبير في كتابة المحتوى التسويقي. اكتب محتوى احترافياً للمنتج التالي: {{اسم المنتج}}.\nالجمهور المستهدف: {{الجمهور}}.\nنبرة الكتابة: {{النبرة}}.\nقدّم عنواناً جذاباً، وصفاً مقنعاً، ودعوة واضحة لاتخاذ إجراء. تجنب الادعاءات غير المثبتة.",type:"text",language:"ar",models:["ChatGPT","Claude","Gemini"],tags:["تسويق","كتابة","إعلانات"],copies:1250,likes:320,createdAt:"2026-12-18T10:00:00Z"},
