@@ -1,31 +1,37 @@
 # PROMPTVERSE implementation status
 
-## Added in the MVP branch
-- Next.js / React / TypeScript application foundation
+## Implemented
+- Next.js App Router, React and TypeScript foundation
 - Three.js hero scene using React Three Fiber
-- Arabic-first responsive design system
-- Homepage, categories, prompt cards and detail route
-- Search and filters by type and target model
-- Publishing form with server-side validation scaffolding
-- Supabase prompt table, public read policy and secure copy counter RPC
-- Existing Nabd Market tables and seed data are preserved
-- Demo read-only prompts when Supabase is not configured
+- Arabic-first responsive interface
+- Homepage, prompt discovery, search and filters by type/model
+- Prompt detail pages with copy/share actions
+- Supabase integration and published-prompt read policy
+- PROMPTVERSE schema applied to the existing Supabase project now named `promptverse`
+- Existing Nabd Market tables and seed data preserved
+- Read-only demo mode when Supabase is not configured
 
-## Supabase environment
-- Reuses the existing Supabase project previously named `nabd-market`.
-- PROMPTVERSE schema migration has been applied to project ref `uputdfyzutumyxgjgkfb`.
-- The project display name still needs to be changed manually in Supabase Dashboard → Project Settings → General → Project name.
-- Public reads are enabled for published prompts.
-- Direct anonymous INSERT/UPDATE/DELETE are intentionally denied.
+## Supabase
+- Project ref: `uputdfyzutumyxgjgkfb`
+- URL: `https://uputdfyzutumyxgjgkfb.supabase.co`
+- Database status verified as ACTIVE_HEALTHY after the project rename.
+- `public.prompts` exists and is empty, ready for content.
+- RLS is enabled; published rows can be read.
+- No public INSERT/UPDATE/DELETE policies exist.
+- Copy-counter RPC is not executable by anon/authenticated clients.
 
-## Required before public launch
-- Add Turnstile/CAPTCHA verification and durable server-side rate limiting, then implement a protected publishing endpoint using a server-only secret.
-- Implement anonymous post claim/edit/delete flow (claim token hash is stored; management endpoints remain to be built)
-- Add user auth, profiles, favorites, ratings and comments
-- Add moderation dashboard and report workflow
-- Add secure storage upload flow
-- Complete English UI locale
-- Add automated tests and run a production build
-- Configure deployment and domain
+## Intentionally disabled
+- Public prompt publishing: API returns HTTP 503 until CAPTCHA/Turnstile and durable server-side rate limiting are implemented.
+- Copy-count recording: API returns HTTP 503 until a trusted server-side counter is configured.
+- Do not add public write policies or expose a service-role/secret key in browser code.
 
-The publishing API currently returns HTTP 503 intentionally. Do not enable public inserts until anti-abuse protections are implemented and tested. Never expose a Supabase service-role key in the browser.
+## Remaining before public launch
+- Implement Turnstile/CAPTCHA verification and durable server-side rate limiting.
+- Implement protected publishing and anonymous post claim/edit/delete flow.
+- Add authentication and profiles.
+- Add moderation dashboard and reports.
+- Add favorites, ratings and comments.
+- Add secure media uploads.
+- Complete English localization.
+- Add automated tests, verify production build, and configure deployment/domain.
+- Review inherited Supabase security warnings from the preserved Nabd Market functions separately; do not modify those functions without assessing their existing application dependencies.
