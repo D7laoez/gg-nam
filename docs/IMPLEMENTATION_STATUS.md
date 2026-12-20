@@ -14,6 +14,7 @@
 - Anonymous claim token generated once; only its SHA-256 hash is stored
 - Private moderation dashboard at `/moderation`, protected by a server-side bearer token; supports approving or rejecting pending prompts
 - Public publishing and copy-counter browser RPC access are not exposed
+- Copy counts are recorded server-side at most once per IP-derived HMAC hash, per prompt, per UTC day
 
 ## Supabase
 - Project ref: `uputdfyzutumyxgjgkfb`
@@ -22,7 +23,8 @@
 - `public.prompts` exists; published rows are publicly readable under RLS.
 - Anonymous/authenticated INSERT/UPDATE/DELETE remain denied.
 - `public.prompt_publish_limits` has RLS enabled and no client grants.
-- `consume_prompt_publish_limit(text)` is executable only by service_role.
+- `consume_prompt_publish_limit(text)` and `record_prompt_copy(text, text)` are executable only by service_role.
+- `public.prompt_copy_events` has RLS enabled and no client grants.
 - Existing Nabd Market tables and seed data were not altered.
 
 ## Required environment configuration
