@@ -26,9 +26,12 @@ async function verifyTurnstile(token:string,ip:string,secret:string){
 
 export async function GET(){
  if(!hasSupabase||!supabase)return NextResponse.json({prompts:demoPrompts,mode:"demo"});
- const {data,error}=await supabase.from("prompts").select("id,slug,title,description,body,type,language,models,tags,copies,likes,created_at").eq("status","published").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await supabase.from("prompts").select("id,slug,title,description,body,type,language,models,tags,copies,likes,created_at,image_url,source_url,source_license,source_name,is_featured").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).limit(200);
  if(error)return NextResponse.json({prompts:[],mode:"error",error:"تعذر تحميل المكتبة حالياً."},{status:503});
- return NextResponse.json({prompts:(data??[]).map(row=>({...row,createdAt:row.created_at})),mode:"live"});
+ return NextResponse.json({prompts:(data??[]).map(row=>({
+  ...row,createdAt:row.created_at,imageUrl:row.image_url,sourceUrl:row.source_url,
+  sourceLicense:row.source_license,sourceName:row.source_name,isFeatured:row.is_featured
+ })),mode:"live"},{headers:{"Cache-Control":"no-store"}});
 }
 
 export async function POST(request:Request){
