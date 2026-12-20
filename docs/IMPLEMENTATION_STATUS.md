@@ -16,7 +16,7 @@
 
 ## Supabase
 - Project ref: `uputdfyzutumyxgjgkfb`
-- URL: `https://uputdfyzutumyxgjkfb.supabase.co`
+- URL: `https://uputdfyzutumyxgjgkfb.supabase.co`
 - Database status: ACTIVE_HEALTHY
 - `public.prompts` exists; published rows are publicly readable under RLS.
 - Anonymous/authenticated INSERT/UPDATE/DELETE remain denied.
