@@ -7,31 +7,38 @@
 - Homepage, prompt discovery, search and filters by type/model
 - Prompt detail pages with copy/share actions
 - Supabase integration and published-prompt read policy
-- PROMPTVERSE schema applied to the existing Supabase project now named `promptverse`
+- PROMPTVERSE schema and durable publishing-rate-limit migration applied to the existing Supabase project named `promptverse`
 - Existing Nabd Market tables and seed data preserved
-- Read-only demo mode when Supabase is not configured
+- Demo read-only mode only when Supabase is not configured
+- Anonymous publishing endpoint with Zod validation, Cloudflare Turnstile verification, HMAC-hashed IP rate limiting (5 accepted submissions per 24 hours), and pending moderation status
+- Anonymous claim token generated once; only its SHA-256 hash is stored
+- Public publishing and copy-counter browser RPC access are not exposed
 
 ## Supabase
 - Project ref: `uputdfyzutumyxgjgkfb`
-- URL: `https://uputdfyzutumyxgjgkfb.supabase.co`
-- Database status verified as ACTIVE_HEALTHY after the project rename.
-- `public.prompts` exists and is empty, ready for content.
-- RLS is enabled; published rows can be read.
-- No public INSERT/UPDATE/DELETE policies exist.
-- Copy-counter RPC is not executable by anon/authenticated clients.
+- URL: `https://uputdfyzutumyxgjkfb.supabase.co`
+- Database status: ACTIVE_HEALTHY
+- `public.prompts` exists; published rows are publicly readable under RLS.
+- Anonymous/authenticated INSERT/UPDATE/DELETE remain denied.
+- `public.prompt_publish_limits` has RLS enabled and no client grants.
+- `consume_prompt_publish_limit(text)` is executable only by service_role.
+- Existing Nabd Market tables and seed data were not altered.
 
-## Intentionally disabled
-- Public prompt publishing: API returns HTTP 503 until CAPTCHA/Turnstile and durable server-side rate limiting are implemented.
-- Copy-count recording: API returns HTTP 503 until a trusted server-side counter is configured.
-- Do not add public write policies or expose a service-role/secret key in browser code.
+## Required environment configuration
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or legacy anon key)
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only; never expose or commit)
+- `TURNSTILE_SECRET_KEY` (server-only)
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+
+Until these values are configured in the runtime, publishing returns HTTP 503 by design. The public prompt browser remains read-only.
 
 ## Remaining before public launch
-- Implement Turnstile/CAPTCHA verification and durable server-side rate limiting.
-- Implement protected publishing and anonymous post claim/edit/delete flow.
+- Add moderation dashboard and protected approve/reject actions for pending submissions.
+- Implement anonymous claim-token verification and edit/delete endpoints.
 - Add authentication and profiles.
-- Add moderation dashboard and reports.
 - Add favorites, ratings and comments.
 - Add secure media uploads.
 - Complete English localization.
 - Add automated tests, verify production build, and configure deployment/domain.
-- Review inherited Supabase security warnings from the preserved Nabd Market functions separately; do not modify those functions without assessing their existing application dependencies.
+- Review inherited Supabase security warnings from preserved Nabd Market functions separately; do not modify them without assessing their existing dependencies.
