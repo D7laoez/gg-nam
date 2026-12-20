@@ -1,7 +1,10 @@
 import {NextResponse} from "next/server";
-import {hasSupabase,supabase} from "@/lib/supabase";
-export async function POST(_request:Request,{params}:{params:Promise<{slug:string}>}){
- const {slug}=await params;
- if(hasSupabase&&supabase){const {error}=await supabase.rpc("increment_prompt_copies",{prompt_slug:slug});if(error)return NextResponse.json({ok:false});}
- return NextResponse.json({ok:true});
+
+// Copy counts stay disabled until a trusted server-side counter is configured.
+// Never expose a SECURITY DEFINER counter RPC to anonymous browser requests.
+export async function POST(){
+ return NextResponse.json(
+  {error:"عداد النسخ غير مفعّل حالياً. تقدر تنسخ نص البرومبت بدون تسجيل العداد."},
+  {status:503}
+ );
 }
