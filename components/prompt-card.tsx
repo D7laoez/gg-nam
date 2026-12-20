@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { ArrowUpLeft, Copy, Heart } from "lucide-react";
+import type { Prompt } from "@/lib/demo-prompts";
+export function PromptCard({prompt}:{prompt:Prompt}) {
+  return <article className="prompt-card"><div className="card-top"><span className={`type-pill type-${prompt.type}`}>{prompt.type}</span><span className="card-language">{prompt.language==="en"?"EN":"AR"}</span></div><Link href={`/prompts/${prompt.slug}`} className="card-title">{prompt.title}</Link><p className="card-description">{prompt.description}</p><div className="card-models">{prompt.models.slice(0,2).map(m=><span key={m}>{m}</span>)}{prompt.models.length>2&&<span>+{prompt.models.length-2}</span>}</div><div className="card-tags">{prompt.tags.slice(0,3).map(t=><span key={t}>#{t}</span>)}</div><div className="card-footer"><span><Copy size={14}/> {prompt.copies.toLocaleString("en-US")}</span><span><Heart size={14}/> {prompt.likes.toLocaleString("en-US")}</span><Link href={`/prompts/${prompt.slug}`} aria-label="عرض البرومبت"><ArrowUpLeft size={18}/></Link></div></article>;
+}
