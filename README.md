@@ -5,18 +5,17 @@ A public prompt library for discovering, publishing, copying and sharing prompts
 ## Stack
 - Next.js App Router, React and TypeScript
 - Three.js with React Three Fiber
-- Supabase PostgreSQL for persistent public publishing
+- Supabase PostgreSQL
 - Responsive Arabic-first interface
 
 ## Setup
 1. Install Node.js 20.9+.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local`.
-4. Create a Supabase project and run `supabase/migrations/0001_initial_schema.sql` in its SQL editor.
-5. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. Use the existing Supabase project configured in `.env.example`; do not create a second project.
+5. Set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the project's publishable API key. The legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also supported.
 6. Run `npm run dev`.
 
-Without Supabase credentials, the app runs in read-only demo mode. Publishing requires Supabase.
+The PROMPTVERSE migration is already applied to the reused Supabase project. It adds the `public.prompts` table and public read access while preserving all existing Nabd Market tables and data. Public publishing is intentionally disabled until CAPTCHA and durable server-side rate limiting are implemented.
 
-## Public launch requirements
-The initial anonymous publishing policy matches the product decision that anyone can publish without an account. Before public launch, add CAPTCHA/Turnstile, server-side rate limiting, moderation queues and upload validation. Never expose a Supabase service-role key in the browser.
+Without Supabase credentials, the app runs in read-only demo mode. Never expose a Supabase secret/service-role key in browser code or commit one to the repository.
