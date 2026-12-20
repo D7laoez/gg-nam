@@ -37,7 +37,8 @@ export default async function HomePage(){
    <div><span><SlidersHorizontal size={20}/></span><strong>أدوات تحرير</strong><small>متغيرات، نسخ، تنزيل وحفظ محلي</small></div>
   </div>
  </section>
-\n <section className="section section-soft"><div className="container"><div className="section-heading"><div><div className="eyebrow muted">COMMUNITY PICKS</div><h2>برومبتات تستحق التجربة</h2><p>نماذج جاهزة كنقطة بداية لمشاريعك.</p></div><Link className="text-link" href="/explore">عرض المكتبة <ArrowLeft size={16}/></Link></div>
+
+ <section className="section section-soft"><div className="container"><div className="section-heading"><div><div className="eyebrow muted">COMMUNITY PICKS</div><h2>برومبتات تستحق التجربة</h2><p>نماذج جاهزة كنقطة بداية لمشاريعك.</p></div><Link className="text-link" href="/explore">عرض المكتبة <ArrowLeft size={16}/></Link></div>
  {prompts.length?<div className="prompt-grid">{prompts.slice(0,6).map(prompt=><PromptCard key={prompt.slug} prompt={prompt}/>)}</div>:<div className="empty-state"><h3>المكتبة بانتظار أول مساهمة</h3><p>ماكو برومبتات منشورة حالياً. ساهم بأول برومبت حتى تبدأ المكتبة.</p><Link className="text-link" href="/publish">أرسل أول مساهمة <ArrowLeft size={16}/></Link></div>}</div></section>
  <section className="container publish-cta"><div className="cta-orb"><Sparkles size={30}/></div><div><div className="eyebrow">YOUR KNOWLEDGE MATTERS</div><h2>عندك برومبت مفيد؟ شاركه ويانه.</h2><p>انشر برومبتك حتى يستفاد منه الآخرون. ما تحتاج حساب حتى تبدأ.</p></div><Link className="button button-primary" href="/publish">انشر برومبت الآن <ArrowLeft size={17}/></Link></section>
  </>;
