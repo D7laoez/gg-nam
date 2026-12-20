@@ -49,7 +49,7 @@ function requireAdmin(request:NextRequest) {
 
 export async function GET(request:NextRequest) {
  const denied=requireAdmin(request);if(denied)return denied;
- let query=supabaseAdmin!.from("prompts").select("id,slug,title,description,body,type,language,models,tags,copies,likes,created_at,image_url,source_url,source_license,source_name,is_featured,status").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).limit(250);
+ const query=supabaseAdmin!.from("prompts").select("id,slug,title,description,body,type,language,models,tags,copies,likes,created_at,image_url,source_url,source_license,source_name,is_featured,status").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).limit(250);
  const {data,error}=await query;
  if(error)return NextResponse.json({error:"تعذر تحميل البرومبتات."},{status:503});
  const prompts=data??[];
